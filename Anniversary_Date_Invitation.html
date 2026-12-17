@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Special Delivery for My Puchu ♡</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Sacramento&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Fredoka', 'Inter', 'sans-serif'],
+            script: ['Sacramento', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Base page styling & gentle romantic gradient */
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top left, #ffe4ec 0%, #fff5f7 45%, #fce7f3 100%);
+      color: #4c0519;
+    }
+
+    /* Subtle dot grid texture */
+    .bg-romantic-dots {
+      background-image: radial-gradient(rgba(244, 63, 94, 0.12) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+
+    /* Wiggling envelope animation before opening */
+    @keyframes envelopeWiggle {
+      0%, 100% {
+        transform: rotate(0deg) translateY(0px);
+      }
+      12% {
+        transform: rotate(-3.5deg) translateY(-3px);
+      }
+      24% {
+        transform: rotate(3.5deg) translateY(-2px);
+      }
+      36% {
+        transform: rotate(-2.5deg) translateY(-3px);
+      }
+      48% {
+        transform: rotate(2deg) translateY(0px);
+      }
+      60% {
+        transform: rotate(0deg) translateY(0px);
+      }
+    }
+
+    .envelope-wiggle {
+      animation: envelopeWiggle 2.4s ease-in-out infinite;
+    }
+
+    /* 3D envelope flap rotation */
+    .envelope-scene {
+      perspective: 1100px;
+      position: relative;
+      z-index: 20;
+      touch-action: manipulation;
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), z-index 0s linear 0.32s;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .envelope-open .envelope-flap {
+      transform: rotateX(176deg);
+      z-index: 5;
+    }
+
+    /* Letter sliding out smoothly when envelope opens */
+    .letter-card {
+      position: relative;
+      z-index: 15;
+      transition: transform 0.8s cubic-bezier(0.22, 1.28, 0.36, 1) 0.18s, opacity 0.45s ease 0.14s, box-shadow 0.4s ease;
+    }
+
+    .envelope-open .letter-card {
+      transform: translateY(-74px) scale(1.03);
+      opacity: 1;
+      z-index: 35;
+      box-shadow: 0 20px 35px -12px rgba(190, 18, 60, 0.28);
+    }
+
+    .envelope-front {
+      position: relative;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Smooth card entrance */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.45s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+    }
+
+    /* Confetti and heart rain particles */
+    .celebration-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 60;
+    }
+
+    @keyframes rainFall {
+      0% {
+        transform: translate3d(0, -12vh, 0) rotate(0deg);
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--drift-x, 30px), 108vh, 0) rotate(var(--spin-deg, 540deg));
+        opacity: 0;
+      }
+    }
+
+    .rain-piece {
+      position: absolute;
+      top: -12vh;
+      will-change: transform, opacity;
+      animation: rainFall var(--fall-duration, 3.6s) linear var(--fall-delay, 0s) forwards;
+    }
+
+    /* Ticket scalloped edge notches */
+    .ticket-card {
+      background: linear-gradient(145deg, #ffffff 0%, #fff8fa 60%, #ffeef3 100%);
+      border: 2px dashed #fda4af;
+      position: relative;
+    }
+
+    .ticket-card::before,
+    .ticket-card::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      background: #fff1f5;
+      border: 2px solid #fda4af;
+      border-radius: 9999px;
+      transform: translateY(-50%);
+    }
+
+    .ticket-card::before {
+      left: -13px;
+    }
+
+    .ticket-card::after {
+      right: -13px;
+    }
+
+    /* Animated RSVP RECEIVED stamp */
+    @keyframes stampSlam {
+      0% {
+        opacity: 0;
+        transform: scale(2.3) rotate(-18deg);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(0.92) rotate(-7deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(-8deg);
+      }
+    }
+
+    .rsvp-stamp {
+      display: inline-block;
+      border: 3.5px solid #e11d48;
+      color: #e11d48;
+      background: rgba(255, 228, 230, 0.45);
+      padding: 0.45rem 1.15rem;
+      border-radius: 0.75rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      box-shadow: inset 0 0 0 2px rgba(225, 29, 72, 0.25), 0 8px 20px -8px rgba(225, 29, 72, 0.35);
+      animation: stampSlam 0.6s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+
+    /* Yes button growth transition */
+    #yesBtn {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.2s ease;
+      transform-origin: center;
+    }
+
+    /* No button dodge transition */
+    #noBtn {
+      transition: left 0.22s cubic-bezier(0.22, 1.25, 0.36, 1), top 0.22s cubic-bezier(0.22, 1.25, 0.36, 1), transform 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-romantic-dots min-h-screen flex flex-col items-center justify-center px-4 py-8 sm:py-12 selection:bg-rose-200 selection:text-rose-900">
+  <!-- Celebration hearts & confetti container -->
+  <div id="celebrationLayer" class="celebration-layer" aria-hidden="true"></div>
+
+  <main id="appContainer" class="relative w-full max-w-xl mx-auto">
+    <!-- =========================================================
+         STAGE 1: WIGGLING PINK ENVELOPE LANDING
+         ========================================================= -->
+    <section
+      id="envelopeStage"
+      aria-label="Special delivery envelope"
+      class="flex flex-col items-center text-center animate-pop-in"
+    >
+      <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-100/90 text-rose-700 text-xs sm:text-sm font-semibold tracking-wide uppercase shadow-sm mb-5">
+        <span>✨</span> Anniversary Edition <span>✨</span>
+      </span>
+
+      <div
+        id="envelopeTrigger"
+        role="button"
+        tabindex="0"
+        aria-expanded="false"
+        aria-label="Special delivery for my puchu. Tap or click to open the envelope."
+        class="envelope-scene w-full max-w-[340px] sm:max-w-[380px] cursor-pointer select-none rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-300"
+      >
+        <div id="envelopeBox" class="envelope-wiggle relative w-full pt-12 pb-2">
+          <!-- Letter card inside the envelope that slides up when opened -->
+          <div
+            id="peekingLetter"
+            class="letter-card mx-auto w-[86%] h-36 bg-white rounded-2xl border border-rose-100 shadow-md flex flex-col items-center justify-center px-4 opacity-95"
+          >
+            <span class="text-2xl mb-1" aria-hidden="true">💌</span>
+            <p class="font-script text-2xl sm:text-3xl text-rose-600 leading-none">
+              Opening your surprise...
+            </p>
+          </div>
+
+          <!-- Front of the pink envelope -->
+          <div
+            class="envelope-front -mt-24 w-full h-52 sm:h-56 rounded-3xl overflow-hidden shadow-[0_22px_40px_-12px_rgba(244,63,94,0.38)] border-2 border-pink-300/80"
+            style="background: linear-gradient(155deg, #ff9ebb 0%, #ff76a0 58%, #f45a89 100%);"
+          >
+            <!-- Top Flap Triangle -->
+            <div
+              id="envelopeFlap"
+              class="envelope-flap absolute top-0 left-0 right-0 h-28 sm:h-32"
+              style="
+                background: linear-gradient(180deg, #ff85ab 0%, #ff6392 100%);
+                clip-path: polygon(0 0, 50% 100%, 100% 0);
+                filter: drop-shadow(0 4px 6px rgba(190, 18, 60, 0.16));
+              "
+            ></div>
+
+            <!-- Lower Envelope Pocket Shading -->
+            <div
+              class="absolute inset-0"
+              style="
+                background:
+                  linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, transparent 48%),
+                  linear-gradient(225deg, rgba(255, 255, 255, 0.18) 0%, transparent 48%),
+                  linear-gradient(0deg, rgba(190, 24, 93, 0.14) 0%, transparent 45%);
+              "
+            ></div>
+
+            <!-- Wax Heart Seal -->
+            <div class="relative z-20 flex flex-col items-center justify-end h-full pb-5 sm:pb-6 px-5">
+              <div class="mb-2 w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-md ring-4 ring-pink-200/80 text-base">
+                💖
+              </div>
+
+              <!-- Address Label -->
+              <div class="bg-white/95 backdrop-blur-sm rounded-2xl px-4 py-2.5 shadow-sm border border-pink-100 w-full max-w-[270px]">
+                <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-rose-400">
+                  special delivery for…
+                </p>
+                <p class="font-display text-lg sm:text-xl font-bold text-rose-600 mt-0.5">
+                  my puchu ♡
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="openNowBtn"
+        type="button"
+        class="mt-5 inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-display font-semibold text-sm sm:text-base px-6 py-3 shadow-md shadow-rose-500/25 transition cursor-pointer"
+      >
+        <span>Tap to open</span>
+        <span aria-hidden="true">✨</span>
+      </button>
+
+      <p class="mt-2.5 text-xs sm:text-sm text-rose-800/70">
+        Click or tap the envelope (or press Enter / Space)
+      </p>
+    </section>
+
+    <!-- =========================================================
+         STAGE 2: INVITATION QUESTION WITH DODGING "NO" BUTTON
+         ========================================================= -->
+    <section
+      id="invitationStage"
+      aria-label="Anniversary date question"
+      class="hidden animate-pop-in"
+    >
+      <div
+        id="questionCard"
+        class="relative bg-white/90 backdrop-blur-md rounded-3xl border border-pink-200/90 shadow-[0_24px_60px_-15px_rgba(225,29,72,0.2)] p-6 sm:p-9 text-center min-h-[360px] sm:min-h-[390px] flex flex-col items-center justify-center"
+      >
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold uppercase tracking-wider mb-4">
+          <span>🥂</span> Official Date Proposal <span>🥂</span>
+        </div>
+
+        <h1 class="font-display text-2xl sm:text-4xl font-bold text-rose-950 leading-snug max-w-md">
+          Will you go on an anniversary date with me?
+        </h1>
+
+        <p id="teaseMessage" class="mt-3 text-sm sm:text-base font-medium text-rose-600/90 min-h-[1.75rem] transition-all">
+          Choose wisely… one option is clearly superior 💕
+        </p>
+
+        <div
+          id="attemptBadge"
+          class="hidden mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-0.5 text-xs font-semibold text-amber-800"
+        >
+          <span>No-button dodge count:</span>
+          <span id="attemptCountDisplay">0</span>
+        </div>
+
+        <!-- Button Arena -->
+        <div
+          id="buttonArena"
+          class="relative w-full mt-7 pt-2 pb-4 flex flex-wrap items-center justify-center gap-4 min-h-[115px]"
+        >
+          <button
+            id="yesBtn"
+            type="button"
+            class="relative z-20 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 active:scale-95 text-white font-display font-bold text-lg sm:text-xl px-8 py-4 shadow-lg shadow-rose-500/30 cursor-pointer select-none"
+          >
+            Yes! 💖
+          </button>
+
+          <button
+            id="noBtn"
+            type="button"
+            class="z-30 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-display font-semibold text-sm sm:text-base px-5 py-2.5 border border-rose-200 shadow-sm cursor-pointer select-none"
+          >
+            No
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 3: CELEBRATORY TICKET + RSVP FORM
+         ========================================================= -->
+    <section
+      id="celebrationStage"
+      aria-label="Anniversary date ticket and RSVP"
+      class="hidden space-y-6 animate-pop-in"
+    >
+      <!-- Celebration Header -->
+      <div class="bg-white/90 backdrop-blur-md rounded-3xl border border-pink-200/90 shadow-lg p-6 sm:p-7 text-center">
+        <div class="text-3xl sm:text-4xl mb-2" aria-hidden="true">🎉💖🥂</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-rose-950">
+          YAY!! It’s a Date!
+        </h2>
+        <p class="mt-1.5 text-sm sm:text-base text-rose-700/85">
+          Here is your official anniversary pass, my puchu:
+        </p>
+
+        <!-- Anniversary Ticket -->
+        <div class="ticket-card mt-6 rounded-3xl p-5 sm:p-6 text-left shadow-md">
+          <div class="flex items-center justify-between border-b border-dashed border-rose-200 pb-3 mb-4">
+            <span class="font-display text-xs sm:text-sm font-bold uppercase tracking-widest text-rose-500">
+              ★ Anniversary Date Ticket ★
+            </span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+              ADMIT ONE (Puchu)
+            </span>
+          </div>
+
+          <dl class="space-y-3 text-sm sm:text-base">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-0.5 border-b border-rose-100/80 pb-2.5">
+              <dt class="text-xs uppercase tracking-wider font-semibold text-rose-400">When</dt>
+              <dd class="font-display font-bold text-rose-950">Wednesday, 16th December</dd>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-0.5 border-b border-rose-100/80 pb-2.5">
+              <dt class="text-xs uppercase tracking-wider font-semibold text-rose-400">Where</dt>
+              <dd class="font-display font-bold text-rose-950">mandap</dd>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-0.5 border-b border-rose-100/80 pb-2.5">
+              <dt class="text-xs uppercase tracking-wider font-semibold text-rose-400">What you're doin</dt>
+              <dd class="font-display font-bold text-rose-950">wine dine and 69</dd>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-0.5">
+              <dt class="text-xs uppercase tracking-wider font-semibold text-rose-400">Dress code</dt>
+              <dd class="font-display font-bold text-rose-950">black tie optional</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- RSVP Form Card -->
+      <div
+        id="rsvpFormCard"
+        class="bg-white/95 backdrop-blur-md rounded-3xl border border-pink-200/90 shadow-lg p-6 sm:p-7"
+      >
+        <h3 class="font-display text-xl sm:text-2xl font-bold text-rose-950 text-center">
+          Lock In Your RSVP 💌
+        </h3>
+        <p class="text-xs sm:text-sm text-rose-700/80 text-center mt-1">
+          Sign your name and add any special request or love note.
+        </p>
+
+        <form id="rsvpForm" class="mt-5 space-y-4" novalidate>
+          <div>
+            <label for="guestName" class="block text-xs sm:text-sm font-semibold text-rose-900 mb-1.5">
+              Your Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="guestName"
+              name="name"
+              type="text"
+              required
+              placeholder="Sign here, my puchu..."
+              class="w-full rounded-2xl border border-rose-200 bg-rose-50/40 px-4 py-3 text-sm sm:text-base text-rose-950 placeholder:text-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition"
+            />
+          </div>
+
+          <div>
+            <label for="guestNote" class="block text-xs sm:text-sm font-semibold text-rose-900 mb-1.5">
+              Request or Love Note (Optional)
+            </label>
+            <textarea
+              id="guestNote"
+              name="note"
+              rows="3"
+              placeholder="Any song, drink, craving, or mushy note..."
+              class="w-full rounded-2xl border border-rose-200 bg-rose-50/40 px-4 py-3 text-sm sm:text-base text-rose-950 placeholder:text-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition resize-none"
+            ></textarea>
+          </div>
+
+          <p
+            id="rsvpValidationMsg"
+            role="alert"
+            class="hidden text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2"
+          >
+            Please sign your name before sending your RSVP! 💕
+          </p>
+
+          <button
+            id="sendRsvpBtn"
+            type="submit"
+            class="w-full rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-[0.99] text-white font-display font-bold text-base sm:text-lg py-3.5 px-6 shadow-md shadow-rose-500/25 transition cursor-pointer"
+          >
+            Send RSVP 💖
+          </button>
+        </form>
+      </div>
+
+      <!-- =========================================================
+           STAGE 4: FINAL CONFIRMATION STAMP SCREEN
+           (No photo frames, no submitted RSVP details shown)
+           ========================================================= -->
+      <div
+        id="rsvpConfirmedCard"
+        class="hidden bg-white/95 backdrop-blur-md rounded-3xl border border-pink-200/90 shadow-xl p-7 sm:p-9 text-center animate-pop-in"
+      >
+        <div class="mb-4">
+          <span class="rsvp-stamp text-lg sm:text-2xl">
+            RSVP RECEIVED
+          </span>
+        </div>
+
+        <p class="font-script text-3xl sm:text-4xl text-rose-600 mt-5 leading-snug">
+          luv u 2 da moon and back kannamma
+        </p>
+
+        <div class="mt-6 rounded-2xl bg-rose-50/90 border border-rose-200/80 px-4 py-3.5 text-xs sm:text-sm text-rose-900 font-medium">
+          <span class="font-bold text-rose-600">P.S.</span> <span id="psAttemptText">You tried to click No 0 times!</span>
+        </div>
+
+        <!-- Reliable email & copy helpers for krishna.shivangi2001@gmail.com -->
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a
+            id="mailtoFallbackLink"
+            href="mailto:krishna.shivangi2001@gmail.com"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-display font-semibold text-xs sm:text-sm px-4 py-2.5 shadow-sm transition"
+          >
+            <span>✉️</span>
+            <span>Open Email App</span>
+          </a>
+
+          <button
+            id="copySummaryBtn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-display font-semibold text-xs sm:text-sm px-4 py-2.5 border border-rose-200 transition cursor-pointer"
+          >
+            <span>📋</span>
+            <span>Copy RSVP Note</span>
+          </button>
+        </div>
+
+        <p id="copyStatus" class="hidden mt-2.5 text-xs font-semibold text-emerald-700">
+          Copied RSVP summary to clipboard!
+        </p>
+
+        <div class="mt-7 pt-4 border-t border-rose-100">
+          <button
+            id="replayBtn"
+            type="button"
+            class="text-xs sm:text-sm font-semibold text-rose-500 hover:text-rose-700 underline underline-offset-4 cursor-pointer"
+          >
+            Replay from the beginning
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const RECIPIENT_EMAIL = 'krishna.shivangi2001@gmail.com';
+      const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${encodeURIComponent(RECIPIENT_EMAIL)}`;
+
+      // DOM References
+      const envelopeStage = document.getElementById('envelopeStage');
+      const envelopeTrigger = document.getElementById('envelopeTrigger');
+      const envelopeBox = document.getElementById('envelopeBox');
+      const peekingLetter = document.getElementById('peekingLetter');
+      const openNowBtn = document.getElementById('openNowBtn');
+
+      const invitationStage = document.getElementById('invitationStage');
+      const questionCard = document.getElementById('questionCard');
+      const buttonArena = document.getElementById('buttonArena');
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const teaseMessage = document.getElementById('teaseMessage');
+      const attemptBadge = document.getElementById('attemptBadge');
+      const attemptCountDisplay = document.getElementById('attemptCountDisplay');
+
+      const celebrationStage = document.getElementById('celebrationStage');
+      const celebrationLayer = document.getElementById('celebrationLayer');
+
+      const rsvpFormCard = document.getElementById('rsvpFormCard');
+      const rsvpForm = document.getElementById('rsvpForm');
+      const guestNameInput = document.getElementById('guestName');
+      const guestNoteInput = document.getElementById('guestNote');
+      const rsvpValidationMsg = document.getElementById('rsvpValidationMsg');
+      const sendRsvpBtn = document.getElementById('sendRsvpBtn');
+
+      const rsvpConfirmedCard = document.getElementById('rsvpConfirmedCard');
+      const psAttemptText = document.getElementById('psAttemptText');
+      const mailtoFallbackLink = document.getElementById('mailtoFallbackLink');
+      const copySummaryBtn = document.getElementById('copySummaryBtn');
+      const copyStatus = document.getElementById('copyStatus');
+      const replayBtn = document.getElementById('replayBtn');
+
+      // Dodging "No" button labels and teasing lines
+      const NO_LABELS = [
+        'Nope?',
+        'Wrong button!',
+        "Can't catch me",
+        'Nice try!',
+        'Not happening 😜',
+        'Too slow!',
+        'Try the pink one!',
+        'Slippery! 💨'
+      ];
+
+      const TEASE_LINES = [
+        'Ooh, someone has quick reflexes—try catching it again! 😂',
+        'Wrong button! The big sparkly Yes is right there 💖',
+        "Can't catch me! You know you want Wednesday, 16th December 😉",
+        'Nice try, my puchu! Every dodge makes Yes even bigger ✨',
+        'Not happening! Mandap + wine, dine and 69 awaits 🥂',
+        'Nope! Stop playing hard to get and hit Yes! 💕'
+      ];
+
+      const CONFETTI_COLORS = ['#fb7185', '#f43f5e', '#ec4899', '#fda4af', '#fbbf24', '#c084fc'];
+      const HEART_EMOJIS = ['💖', '💕', '💗', '💘', '❤️', '✨'];
+
+      // Application State
+      let envelopeState = 'closed'; // 'closed' | 'opening' | 'opened'
+      let envelopeTimer = null;
+      let noAttempts = 0;
+      let lastFormattedSummary = '';
+
+      /**
+       * Clears any active envelope transition timer.
+       */
+      function clearEnvelopeTimer() {
+        if (envelopeTimer !== null) {
+          window.clearTimeout(envelopeTimer);
+          envelopeTimer = null;
+        }
+      }
+
+      /**
+       * Switches cleanly from the envelope stage to the invitation question stage.
+       */
+      function goToInvitationStage() {
+        clearEnvelopeTimer();
+        envelopeState = 'opened';
+        envelopeStage.classList.add('hidden');
+        invitationStage.classList.remove('hidden');
+        resetNoButton();
+      }
+
+      /**
+       * Opens the envelope flap and slides out the letter card.
+       * If already opening, clicking/tapping again advances immediately.
+       */
+      function handleOpenEnvelope(event) {
+        if (event) {
+          event.stopPropagation();
+        }
+
+        if (envelopeState === 'opening' || envelopeState === 'opened') {
+          goToInvitationStage();
+          return;
+        }
+
+        envelopeState = 'opening';
+        envelopeTrigger.setAttribute('aria-expanded', 'true');
+        envelopeBox.classList.remove('envelope-wiggle');
+        envelopeBox.classList.add('envelope-open');
+
+        clearEnvelopeTimer();
+        envelopeTimer = window.setTimeout(function () {
+          goToInvitationStage();
+        }, 1150);
+      }
+
+      /**
+       * Supports keyboard activation on the envelope trigger.
+       */
+      function handleEnvelopeKeyDown(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleOpenEnvelope(event);
+        }
+      }
+
+      /**
+       * Resets the "No" button back to its initial inline placement.
+       */
+      function resetNoButton() {
+        noBtn.style.position = '';
+        noBtn.style.left = '';
+        noBtn.style.top = '';
+        noBtn.style.transform = '';
+        noBtn.textContent = 'No';
+      }
+
+      /**
+       * Moves the "No" button to a safe random position inside the question card,
+       * updates its label and teasing message, increments attempts, and grows "Yes! 💖".
+       */
+      function dodgeNoButton(event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+
+        noAttempts += 1;
+
+        // Cycle label and teasing copy
+        const label = NO_LABELS[(noAttempts - 1) % NO_LABELS.length];
+        const tease = TEASE_LINES[(noAttempts - 1) % TEASE_LINES.length];
+
+        noBtn.textContent = label;
+        teaseMessage.textContent = tease;
+        attemptCountDisplay.textContent = String(noAttempts);
+        attemptBadge.classList.remove('hidden');
+
+        // Grow Yes button smoothly with each attempt (capped for layout safety)
+        const scaleValue = Math.min(1 + noAttempts * 0.14, 2.05);
+        yesBtn.style.transform = `scale(${scaleValue.toFixed(2)})`;
+
+        // Compute safe bounds inside questionCard
+        const cardRect = questionCard.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+        const padding = 16;
+
+        const maxX = Math.max(padding, cardRect.width - btnRect.width - padding);
+        const maxY = Math.max(padding, cardRect.height - btnRect.height - padding);
+
+        // Convert to relative coordinates inside questionCard
+        noBtn.style.position = 'absolute';
+
+        const currentLeft = parseFloat(noBtn.style.left) || (btnRect.left - cardRect.left);
+        const currentTop = parseFloat(noBtn.style.top) || (btnRect.top - cardRect.top);
+
+        let nextX = padding + Math.random() * (maxX - padding);
+        let nextY = padding + Math.random() * (maxY - padding);
+
+        // Ensure it jumps a noticeable distance each time
+        if (Math.hypot(nextX - currentLeft, nextY - currentTop) < 75) {
+          nextX = currentLeft > cardRect.width / 2 ? padding + 10 : Math.max(padding, maxX - 10);
+          nextY = currentTop > cardRect.height / 2 ? padding + 10 : Math.max(padding, maxY - 10);
+        }
+
+        noBtn.style.left = `${Math.round(nextX)}px`;
+        noBtn.style.top = `${Math.round(nextY)}px`;
+      }
+
+      /**
+       * Launches raining hearts and colorful confetti across the screen.
+       */
+      function launchCelebrationRain() {
+        celebrationLayer.innerHTML = '';
+        const totalPieces = 70;
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < totalPieces; i += 1) {
+          const isHeart = i % 2 === 0;
+          const piece = document.createElement('span');
+          piece.className = 'rain-piece';
+
+          const leftPercent = Math.random() * 100;
+          const durationSec = (2.7 + Math.random() * 2.4).toFixed(2);
+          const delaySec = (Math.random() * 1.1).toFixed(2);
+          const driftPx = Math.round((Math.random() - 0.5) * 160);
+          const spinDeg = Math.round((Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540));
+
+          piece.style.left = `${leftPercent.toFixed(2)}%`;
+          piece.style.setProperty('--fall-duration', `${durationSec}s`);
+          piece.style.setProperty('--fall-delay', `${delaySec}s`);
+          piece.style.setProperty('--drift-x', `${driftPx}px`);
+          piece.style.setProperty('--spin-deg', `${spinDeg}deg`);
+
+          if (isHeart) {
+            piece.textContent = HEART_EMOJIS[i % HEART_EMOJIS.length];
+            piece.style.fontSize = `${Math.round(18 + Math.random() * 14)}px`;
+          } else {
+            piece.style.width = `${Math.round(8 + Math.random() * 8)}px`;
+            piece.style.height = `${Math.round(6 + Math.random() * 6)}px`;
+            piece.style.borderRadius = Math.random() > 0.5 ? '9999px' : '3px';
+            piece.style.backgroundColor = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+          }
+
+          fragment.appendChild(piece);
+        }
+
+        celebrationLayer.appendChild(fragment);
+
+        window.setTimeout(function () {
+          celebrationLayer.innerHTML = '';
+        }, 6200);
+      }
+
+      /**
+       * Transitions to the celebratory ticket + RSVP stage when "Yes! 💖" is clicked.
+       */
+      function handleYesClick() {
+        invitationStage.classList.add('hidden');
+        celebrationStage.classList.remove('hidden');
+        launchCelebrationRain();
+      }
+
+      /**
+       * Formats the P.S. sentence for how many times he tried to click No.
+       */
+      function formatPsAttemptMessage(count) {
+        if (count === 0) {
+          return 'You clicked Yes right away without trying to click No even once! Smooth 💕';
+        }
+        if (count === 1) {
+          return 'You tried to click No 1 time before giving in! 😉';
+        }
+        return `You tried to click No ${count} times before surrendering! 😉`;
+      }
+
+      /**
+       * Builds mailto: link and clipboard text targeting krishna.shivangi2001@gmail.com.
+       */
+      function prepareEmailHelpers(name, note, attempts) {
+        const subject = encodeURIComponent(`Anniversary Date RSVP from ${name} 💖`);
+        const bodyLines = [
+          'Anniversary Date RSVP Confirmed!',
+          `Name: ${name}`,
+          `When: Wednesday, 16th December`,
+          `Where: mandap`,
+          `What you're doin: wine dine and 69`,
+          `Dress code: black tie optional`,
+          `Request / Love Note: ${note || '(None)'}`,
+          `No-button dodge attempts: ${attempts}`
+        ];
+        const plainText = bodyLines.join('\n');
+        lastFormattedSummary = plainText;
+        mailtoFallbackLink.href = `mailto:${RECIPIENT_EMAIL}?subject=${subject}&body=${encodeURIComponent(plainText)}`;
+      }
+
+      /**
+       * Attempts background form submission to krishna.shivangi2001@gmail.com via FormSubmit AJAX,
+       * while always advancing to the confirmation screen smoothly.
+       */
+      async function sendRsvpToRecipient(name, note, attempts) {
+        try {
+          await fetch(FORMSUBMIT_ENDPOINT, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body: JSON.stringify({
+              _subject: `Anniversary Date RSVP from ${name}`,
+              name: name,
+              request_or_love_note: note || 'None',
+              when: 'Wednesday, 16th December',
+              where: 'mandap',
+              plan: 'wine dine and 69',
+              dress_code: 'black tie optional',
+              no_button_attempts: attempts
+            })
+          });
+        } catch (_err) {
+          // Network/sandbox errors are handled gracefully via mailto & copy buttons
+        }
+      }
+
+      /**
+       * Handles RSVP form submission and shows the final stamp screen without
+       * displaying submitted RSVP details.
+       */
+      async function handleRsvpSubmit(event) {
+        event.preventDefault();
+
+        const name = guestNameInput.value.trim();
+        const note = guestNoteInput.value.trim();
+
+        if (!name) {
+          rsvpValidationMsg.classList.remove('hidden');
+          guestNameInput.focus();
+          return;
+        }
+
+        rsvpValidationMsg.classList.add('hidden');
+        sendRsvpBtn.disabled = true;
+        sendRsvpBtn.textContent = 'Sending RSVP...';
+
+        prepareEmailHelpers(name, note, noAttempts);
+        await sendRsvpToRecipient(name, note, noAttempts);
+
+        // Show confirmation stamp & P.S. without displaying submitted name/note details
+        psAttemptText.textContent = formatPsAttemptMessage(noAttempts);
+        rsvpFormCard.classList.add('hidden');
+        rsvpConfirmedCard.classList.remove('hidden');
+        launchCelebrationRain();
+
+        sendRsvpBtn.disabled = false;
+        sendRsvpBtn.textContent = 'Send RSVP 💖';
+      }
+
+      /**
+       * Copies the RSVP summary to clipboard using execCommand fallback.
+       */
+      function handleCopySummary() {
+        const textToCopy = lastFormattedSummary || `RSVP for ${RECIPIENT_EMAIL}: Wednesday, 16th December at mandap.`;
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = textToCopy;
+        tempTextarea.setAttribute('readonly', '');
+        tempTextarea.style.position = 'fixed';
+        tempTextarea.style.opacity = '0';
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+
+        try {
+          document.execCommand('copy');
+          copyStatus.textContent = `Copied RSVP note for ${RECIPIENT_EMAIL}!`;
+          copyStatus.classList.remove('hidden');
+        } catch (_err) {
+          copyStatus.textContent = 'Use "Open Email App" to send your RSVP.';
+          copyStatus.classList.remove('hidden');
+        } finally {
+          document.body.removeChild(tempTextarea);
+        }
+      }
+
+      /**
+       * Resets the entire experience back to Stage 1.
+       */
+      function resetExperience() {
+        clearEnvelopeTimer();
+        envelopeState = 'closed';
+        noAttempts = 0;
+        lastFormattedSummary = '';
+
+        envelopeTrigger.setAttribute('aria-expanded', 'false');
+        envelopeBox.classList.remove('envelope-open');
+        envelopeBox.classList.add('envelope-wiggle');
+
+        yesBtn.style.transform = 'scale(1)';
+        teaseMessage.textContent = 'Choose wisely… one option is clearly superior 💕';
+        attemptBadge.classList.add('hidden');
+        attemptCountDisplay.textContent = '0';
+        resetNoButton();
+
+        rsvpForm.reset();
+        rsvpValidationMsg.classList.add('hidden');
+        copyStatus.classList.add('hidden');
+        rsvpConfirmedCard.classList.add('hidden');
+        rsvpFormCard.classList.remove('hidden');
+
+        celebrationStage.classList.add('hidden');
+        invitationStage.classList.add('hidden');
+        envelopeStage.classList.remove('hidden');
+      }
+
+      // Wire up Event Listeners
+      envelopeTrigger.addEventListener('click', handleOpenEnvelope);
+      envelopeTrigger.addEventListener('keydown', handleEnvelopeKeyDown);
+      peekingLetter.addEventListener('click', handleOpenEnvelope);
+      openNowBtn.addEventListener('click', handleOpenEnvelope);
+
+      noBtn.addEventListener('pointerenter', dodgeNoButton);
+      noBtn.addEventListener('pointerdown', dodgeNoButton);
+      noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+      noBtn.addEventListener('click', dodgeNoButton);
+      noBtn.addEventListener('focus', dodgeNoButton);
+
+      yesBtn.addEventListener('click', handleYesClick);
+      rsvpForm.addEventListener('submit', handleRsvpSubmit);
+      copySummaryBtn.addEventListener('click', handleCopySummary);
+      replayBtn.addEventListener('click', resetExperience);
+    })();
+  </script>
+</body>
+</html>
